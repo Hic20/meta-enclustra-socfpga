@@ -1,25 +1,17 @@
-From 9c784f75fbff8ca26dc5a5207420694a9e63e948 Mon Sep 17 00:00:00 2001
-From: Andreas Buerkler <andreas.buerkler@enclustra.com>
-Date: Fri, 1 Dec 2023 15:38:22 +0100
-Subject: [PATCH 7/8] mtd: spi-nor: Prevent a bricked S25FL512S flash
+From 539f1464a3456b78184f7f07f6845b906c70011d Mon Sep 17 00:00:00 2001
+From: Lars Heule <lars.heule@oerlikon.com>
+Date: Mon, 16 Mar 2026 11:26:21 +0100
+Subject: [PATCH 5/5] mtd-spi-nor-Prevent-a-bricked-S25FL512S-flash
 
-The block protection flags on S25FL512S QSPI flash devices can
-be set accidentally when power is lost during a write command.
-This modifications clears the protection flags, to made the
-flash device writable.
-Additionally the latency code bits are cleared to make sure the
-boot process does not fail.
-
-Signed-off-by: Andreas Buerkler <andreas.buerkler@enclustra.com>
 ---
  drivers/mtd/spi/spi-nor-core.c | 43 ++++++++++++++++++++++++++++++++++
  1 file changed, 43 insertions(+)
 
 diff --git a/drivers/mtd/spi/spi-nor-core.c b/drivers/mtd/spi/spi-nor-core.c
-index 1ea8363d9f..ce27487453 100644
+index f86003ca8c0..a92b2f8f816 100644
 --- a/drivers/mtd/spi/spi-nor-core.c
 +++ b/drivers/mtd/spi/spi-nor-core.c
-@@ -3880,6 +3880,40 @@ void spi_nor_set_fixups(struct spi_nor *nor)
+@@ -4006,6 +4006,40 @@ void spi_nor_set_fixups(struct spi_nor *nor)
  #endif /* SPI_FLASH_MACRONIX */
  }
  
@@ -60,7 +52,7 @@ index 1ea8363d9f..ce27487453 100644
  int spi_nor_scan(struct spi_nor *nor)
  {
  	struct spi_nor_flash_parameter params;
-@@ -3936,6 +3970,15 @@ int spi_nor_scan(struct spi_nor *nor)
+@@ -4062,6 +4096,15 @@ int spi_nor_scan(struct spi_nor *nor)
  		return -ENOENT;
  	nor->info = info;
  
@@ -77,5 +69,5 @@ index 1ea8363d9f..ce27487453 100644
  
  	/* Parse the Serial Flash Discoverable Parameters table. */
 -- 
-2.34.1
+2.47.3
 

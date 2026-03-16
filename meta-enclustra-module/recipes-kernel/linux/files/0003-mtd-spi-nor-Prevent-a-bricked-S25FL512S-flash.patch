@@ -1,26 +1,17 @@
-From 696a04b1a33ea38f9a14e18667049dafb46c2408 Mon Sep 17 00:00:00 2001
-From: Andreas Buerkler <andreas.buerkler@enclustra.com>
-Date: Fri, 1 Dec 2023 12:33:47 +0100
-Subject: [PATCH 5/5] mtd: spi-nor: Prevent a bricked S25FL512S flash
+From 9cdbac52c4f6abfb81943c29c86236340b3c62d5 Mon Sep 17 00:00:00 2001
+From: Lars Heule <lars.heule@oerlikon.com>
+Date: Mon, 16 Mar 2026 12:59:32 +0100
+Subject: [PATCH 3/3] mtd-spi-nor-Prevent-a-bricked-S25FL512S-flash
 
-The block protection flags on S25FL512S QSPI flash devices can
-be set accidentally when power is lost during a write command.
-This modifications clears the protection flags, to made the
-flash device writable.
-
-Additionally the latency code bits are cleared to make sure the
-boot process does not fail.
-
-Signed-off-by: Andreas Buerkler <andreas.buerkler@enclustra.com>
 ---
  drivers/mtd/spi-nor/core.c | 52 ++++++++++++++++++++++++++++++++++++++
  1 file changed, 52 insertions(+)
 
 diff --git a/drivers/mtd/spi-nor/core.c b/drivers/mtd/spi-nor/core.c
-index cda57cb86308..80d6b29bd183 100644
+index a9000b0ebe69..7242194ba936 100644
 --- a/drivers/mtd/spi-nor/core.c
 +++ b/drivers/mtd/spi-nor/core.c
-@@ -2694,6 +2694,50 @@ static int spi_nor_quad_enable(struct spi_nor *nor)
+@@ -2704,6 +2704,50 @@ static int spi_nor_quad_enable(struct spi_nor *nor)
  	return nor->params->quad_enable(nor);
  }
  
@@ -70,8 +61,8 @@ index cda57cb86308..80d6b29bd183 100644
 +
  static int spi_nor_init(struct spi_nor *nor)
  {
- 	int err;
-@@ -2710,6 +2754,14 @@ static int spi_nor_init(struct spi_nor *nor)
+ 	struct spi_nor_flash_parameter *params = nor->params;
+@@ -2721,6 +2765,14 @@ static int spi_nor_init(struct spi_nor *nor)
  		return err;
  	}
  
@@ -87,5 +78,5 @@ index cda57cb86308..80d6b29bd183 100644
  	 * Some SPI NOR flashes are write protected by default after a power-on
  	 * reset cycle, in order to avoid inadvertent writes during power-up.
 -- 
-2.34.1
+2.47.3
 

@@ -1,10 +1,8 @@
-From b741731b242d45658034ff01750e01519df78653 Mon Sep 17 00:00:00 2001
-From: Lothar Rubusch <lothar.rubusch@enclustra.com>
-Date: Thu, 23 Nov 2023 20:22:57 +0000
-Subject: [PATCH 4/5] crypto: atmel: add AT-SHA204 EEPROM support
+From fbf8b8b260ee75b98c970003429b710c71898665 Mon Sep 17 00:00:00 2001
+From: Lars Heule <lars.heule@oerlikon.com>
+Date: Mon, 16 Mar 2026 12:56:35 +0100
+Subject: [PATCH 2/3] crypto-atmel-add-AT-SHA204-EEPROM-support
 
-Signed-off-by: Lothar Rubusch <lothar.rubusch@enclustra.com>
-Signed-off-by: Andreas Buerkler <andreas.buerkler@enclustra.com>
 ---
  drivers/staging/Kconfig                     |   2 +
  drivers/staging/Makefile                    |   1 +
@@ -38,7 +36,7 @@ index f8c3aa9c2418..b9f029cabb01 100644
 +obj-$(CONFIG_ATSHA204_I2C)	+= atsha204-i2c/
 diff --git a/drivers/staging/atsha204-i2c/Kconfig b/drivers/staging/atsha204-i2c/Kconfig
 new file mode 100644
-index 000000000000..b0973346a3e7
+index 000000000000..e6f5eb6328da
 --- /dev/null
 +++ b/drivers/staging/atsha204-i2c/Kconfig
 @@ -0,0 +1,12 @@
@@ -54,17 +52,17 @@ index 000000000000..b0973346a3e7
 +
 +	  It will probably also work for ATSHA204, ATECC108, ATECC108A, ATECC508,
 +	  but this is untested
-\ No newline at end of file
 diff --git a/drivers/staging/atsha204-i2c/Makefile b/drivers/staging/atsha204-i2c/Makefile
 new file mode 100644
-index 000000000000..609a6580141a
+index 000000000000..d3db2a2aeddf
 --- /dev/null
 +++ b/drivers/staging/atsha204-i2c/Makefile
 @@ -0,0 +1 @@
 +obj-$(CONFIG_ATSHA204_I2C) += atsha204-i2c.o
+\ No newline at end of file
 diff --git a/drivers/staging/atsha204-i2c/atsha204-i2c.c b/drivers/staging/atsha204-i2c/atsha204-i2c.c
 new file mode 100644
-index 000000000000..3727327991a1
+index 000000000000..04060ea6e084
 --- /dev/null
 +++ b/drivers/staging/atsha204-i2c/atsha204-i2c.c
 @@ -0,0 +1,705 @@
@@ -773,6 +771,7 @@ index 000000000000..3727327991a1
 +MODULE_DESCRIPTION("Atmel ATSHA204 driver");
 +MODULE_VERSION(ATSHA204_I2C_VERSION);
 +MODULE_LICENSE("GPL");
+\ No newline at end of file
 -- 
-2.34.1
+2.47.3
 

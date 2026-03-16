@@ -1,70 +1,32 @@
-From 90611ba4c807d6bb5a6c9000f8a529a92f18d71c Mon Sep 17 00:00:00 2001
-From: Lothar Rubusch <lothar.rubusch@enclustra.com>
-Date: Fri, 24 Nov 2023 09:08:47 +0000
-Subject: [PATCH 1/8] Add Enclustra board files
+From 4b9b331f01bfbd6da2a97cd7c04a76c3c1f332a0 Mon Sep 17 00:00:00 2001
+From: Lars Heule <lars.heule@oerlikon.com>
+Date: Mon, 16 Mar 2026 11:04:37 +0100
+Subject: [PATCH 1/5] Add-Enclustra-board-files
 
-Signed-off-by: Andreas Buerkler <andreas.buerkler@enclustra.com>
-Signed-off-by: Lothar Rubusch <lothar.rubusch@enclustra.com>
 ---
- arch/arm/mach-socfpga/Kconfig             |  21 +++
- board/enclustra/bootscripts/qspi-aa1.cmd  |   6 +
- board/enclustra/bootscripts/qspi.cmd      |   8 +
- board/enclustra/bootscripts/sd-aa1.cmd    |   4 +
+ arch/arm/mach-socfpga/Kconfig             |   7 +
+ board/enclustra/bootscripts/qspi.cmd      |   8 ++
  board/enclustra/bootscripts/sd.cmd        |   6 +
- board/enclustra/mercury_aa1/Kconfig       |  15 ++
- board/enclustra/mercury_aa1/MAINTAINERS   |   5 +
- board/enclustra/mercury_aa1/Makefile      |   1 +
- board/enclustra/mercury_aa1/bitstream.its |  32 ++++
- board/enclustra/mercury_aa1/mercury_aa1.c | 208 +++++++++++++++++++++
- board/enclustra/mercury_sa1/Kconfig       |  15 ++
- board/enclustra/mercury_sa1/MAINTAINERS   |   5 +
- board/enclustra/mercury_sa1/Makefile      |   1 +
- board/enclustra/mercury_sa1/mercury_sa1.c | 210 ++++++++++++++++++++++
- board/enclustra/mercury_sa2/Kconfig       |  15 ++
- board/enclustra/mercury_sa2/MAINTAINERS   |   5 +
+ board/enclustra/mercury_sa2/KConfig       |  15 +++
  board/enclustra/mercury_sa2/Makefile      |   1 +
- board/enclustra/mercury_sa2/mercury_sa2.c | 157 ++++++++++++++++
- include/configs/socfpga_mercury_aa1.h     |  78 ++++++++
- include/configs/socfpga_mercury_sa1.h     |  54 ++++++
- include/configs/socfpga_mercury_sa2.h     |  54 ++++++
- 21 files changed, 901 insertions(+)
- create mode 100644 board/enclustra/bootscripts/qspi-aa1.cmd
+ board/enclustra/mercury_sa2/mercury_sa2.c | 156 ++++++++++++++++++++++
+ include/configs/socfpga_mercury_sa2.h     |  54 ++++++++
+ 7 files changed, 247 insertions(+)
  create mode 100644 board/enclustra/bootscripts/qspi.cmd
- create mode 100644 board/enclustra/bootscripts/sd-aa1.cmd
  create mode 100644 board/enclustra/bootscripts/sd.cmd
- create mode 100644 board/enclustra/mercury_aa1/Kconfig
- create mode 100644 board/enclustra/mercury_aa1/MAINTAINERS
- create mode 100644 board/enclustra/mercury_aa1/Makefile
- create mode 100644 board/enclustra/mercury_aa1/bitstream.its
- create mode 100644 board/enclustra/mercury_aa1/mercury_aa1.c
- create mode 100644 board/enclustra/mercury_sa1/Kconfig
- create mode 100644 board/enclustra/mercury_sa1/MAINTAINERS
- create mode 100644 board/enclustra/mercury_sa1/Makefile
- create mode 100644 board/enclustra/mercury_sa1/mercury_sa1.c
- create mode 100644 board/enclustra/mercury_sa2/Kconfig
- create mode 100644 board/enclustra/mercury_sa2/MAINTAINERS
+ create mode 100644 board/enclustra/mercury_sa2/KConfig
  create mode 100644 board/enclustra/mercury_sa2/Makefile
  create mode 100644 board/enclustra/mercury_sa2/mercury_sa2.c
- create mode 100644 include/configs/socfpga_mercury_aa1.h
- create mode 100644 include/configs/socfpga_mercury_sa1.h
  create mode 100644 include/configs/socfpga_mercury_sa2.h
 
 diff --git a/arch/arm/mach-socfpga/Kconfig b/arch/arm/mach-socfpga/Kconfig
-index 71eda42dfb..8619947c73 100644
+index 8bc67d23c32..e634ef20395 100644
 --- a/arch/arm/mach-socfpga/Kconfig
 +++ b/arch/arm/mach-socfpga/Kconfig
-@@ -270,6 +270,18 @@ config TARGET_SOCFPGA_TERASIC_SOCKIT
+@@ -316,6 +316,10 @@ config TARGET_SOCFPGA_TERASIC_SOCKIT
  	bool "Terasic SoCkit (Cyclone V)"
  	select TARGET_SOCFPGA_CYCLONE5
  
-+config TARGET_SOCFPGA_ENCLUSTRA_AA1
-+	bool "Enclustra Mercury+ AA1"
-+	select TARGET_SOCFPGA_ARRIA10
-+
-+config TARGET_SOCFPGA_ENCLUSTRA_SA1
-+	bool "Enclustra Mercury SA1"
-+	select TARGET_SOCFPGA_CYCLONE5
-+
 +config TARGET_SOCFPGA_ENCLUSTRA_SA2
 +	bool "Enclustra Mercury SA2"
 +	select TARGET_SOCFPGA_CYCLONE5
@@ -72,50 +34,32 @@ index 71eda42dfb..8619947c73 100644
  endchoice
  
  config SYS_BOARD
-@@ -295,6 +307,9 @@ config SYS_BOARD
+@@ -342,6 +346,7 @@ config SYS_BOARD
  	default "sr1500" if TARGET_SOCFPGA_SR1500
  	default "stratix10-socdk" if TARGET_SOCFPGA_STRATIX10_SOCDK
  	default "vining_fpga" if TARGET_SOCFPGA_SOFTING_VINING_FPGA
-+	default "mercury_aa1" if TARGET_SOCFPGA_ENCLUSTRA_AA1
-+	default "mercury_sa1" if TARGET_SOCFPGA_ENCLUSTRA_SA1
-+	default "mercury_sa2" if TARGET_SOCFPGA_ENCLUSTRA_SA2
++	default "enclustra" if TARGET_SOCFPGA_ENCLUSTRA_SA2
  
  config SYS_VENDOR
- 	default "intel" if TARGET_SOCFPGA_AGILEX5_SOCDK
-@@ -316,6 +331,9 @@ config SYS_VENDOR
+ 	default "intel" if TARGET_SOCFPGA_AGILEX7M_SOCDK
+@@ -364,6 +369,7 @@ config SYS_VENDOR
  	default "terasic" if TARGET_SOCFPGA_TERASIC_DE10_NANO
  	default "terasic" if TARGET_SOCFPGA_TERASIC_DE10_STANDARD
  	default "terasic" if TARGET_SOCFPGA_TERASIC_SOCKIT
-+	default "enclustra" if TARGET_SOCFPGA_ENCLUSTRA_AA1
-+	default "enclustra" if TARGET_SOCFPGA_ENCLUSTRA_SA1
 +	default "enclustra" if TARGET_SOCFPGA_ENCLUSTRA_SA2
  
  config SYS_SOC
  	default "socfpga"
-@@ -343,5 +361,8 @@ config SYS_CONFIG_NAME
+@@ -392,5 +398,6 @@ config SYS_CONFIG_NAME
  	default "socfpga_sr1500" if TARGET_SOCFPGA_SR1500
  	default "socfpga_stratix10_socdk" if TARGET_SOCFPGA_STRATIX10_SOCDK
  	default "socfpga_vining_fpga" if TARGET_SOCFPGA_SOFTING_VINING_FPGA
-+	default "socfpga_mercury_aa1" if TARGET_SOCFPGA_ENCLUSTRA_AA1
-+	default "socfpga_mercury_sa1" if TARGET_SOCFPGA_ENCLUSTRA_SA1
 +	default "socfpga_mercury_sa2" if TARGET_SOCFPGA_ENCLUSTRA_SA2
  
  endif
-diff --git a/board/enclustra/bootscripts/qspi-aa1.cmd b/board/enclustra/bootscripts/qspi-aa1.cmd
-new file mode 100644
-index 0000000000..db518442f0
---- /dev/null
-+++ b/board/enclustra/bootscripts/qspi-aa1.cmd
-@@ -0,0 +1,6 @@
-+bridge enable
-+sf probe
-+sf read ${ram_addr_kernel} ${qspi_offset_addr_kernel} ${size_kernel}
-+sf read ${ram_addr_devicetree} ${qspi_offset_addr_devicetree} ${size_devicetree}
-+sf read ${ram_addr_rootfs} ${qspi_offset_addr_rootfs} ${size_rootfs}
-+bootm ${ram_addr_kernel} ${ram_addr_rootfs} ${ram_addr_devicetree}
 diff --git a/board/enclustra/bootscripts/qspi.cmd b/board/enclustra/bootscripts/qspi.cmd
 new file mode 100644
-index 0000000000..0c715b5ddc
+index 00000000000..934c14b600e
 --- /dev/null
 +++ b/board/enclustra/bootscripts/qspi.cmd
 @@ -0,0 +1,8 @@
@@ -127,19 +71,10 @@ index 0000000000..0c715b5ddc
 +sf read ${ram_addr_devicetree} ${qspi_offset_addr_devicetree} ${size_devicetree}
 +sf read ${ram_addr_rootfs} ${qspi_offset_addr_rootfs} ${size_rootfs}
 +bootm ${ram_addr_kernel} ${ram_addr_rootfs} ${ram_addr_devicetree}
-diff --git a/board/enclustra/bootscripts/sd-aa1.cmd b/board/enclustra/bootscripts/sd-aa1.cmd
-new file mode 100644
-index 0000000000..69e6d219cc
---- /dev/null
-+++ b/board/enclustra/bootscripts/sd-aa1.cmd
-@@ -0,0 +1,4 @@
-+bridge enable
-+fatload mmc 0:1 ${ram_addr_kernel} uImage
-+fatload mmc 0:1 ${ram_addr_devicetree} devicetree.dtb
-+bootm ${ram_addr_kernel} - ${ram_addr_devicetree}
+\ No newline at end of file
 diff --git a/board/enclustra/bootscripts/sd.cmd b/board/enclustra/bootscripts/sd.cmd
 new file mode 100644
-index 0000000000..27c1d58648
+index 00000000000..ff1158ae3ed
 --- /dev/null
 +++ b/board/enclustra/bootscripts/sd.cmd
 @@ -0,0 +1,6 @@
@@ -149,557 +84,12 @@ index 0000000000..27c1d58648
 +fatload mmc 0:1 ${ram_addr_kernel} uImage
 +fatload mmc 0:1 ${ram_addr_devicetree} devicetree.dtb
 +bootm ${ram_addr_kernel} - ${ram_addr_devicetree}
-diff --git a/board/enclustra/mercury_aa1/Kconfig b/board/enclustra/mercury_aa1/Kconfig
+\ No newline at end of file
+diff --git a/board/enclustra/mercury_sa2/KConfig b/board/enclustra/mercury_sa2/KConfig
 new file mode 100644
-index 0000000000..d770a48e14
+index 00000000000..a8e9a4c9814
 --- /dev/null
-+++ b/board/enclustra/mercury_aa1/Kconfig
-@@ -0,0 +1,15 @@
-+if TARGET_SOCFPGA_ENCLUSTRA_AA1
-+
-+config SYS_CPU
-+	default "armv7"
-+
-+config SYS_BOARD
-+	default "mercury_aa1"
-+
-+config SYS_VENDOR
-+	default "enclustra"
-+
-+config SYS_CONFIG_NAME
-+	default "socfpga_mercury_aa1"
-+
-+endif
-diff --git a/board/enclustra/mercury_aa1/MAINTAINERS b/board/enclustra/mercury_aa1/MAINTAINERS
-new file mode 100644
-index 0000000000..2281876598
---- /dev/null
-+++ b/board/enclustra/mercury_aa1/MAINTAINERS
-@@ -0,0 +1,5 @@
-+Enclustra Mercury+ AA1
-+M:	<info@enclustra.com>
-+S:	Maintained
-+F:	board/enclustra/mercury_aa1/
-+F:	include/configs/socfpga_mercury_aa1.h
-diff --git a/board/enclustra/mercury_aa1/Makefile b/board/enclustra/mercury_aa1/Makefile
-new file mode 100644
-index 0000000000..2a10231b33
---- /dev/null
-+++ b/board/enclustra/mercury_aa1/Makefile
-@@ -0,0 +1 @@
-+obj-y	:= mercury_aa1.o
-diff --git a/board/enclustra/mercury_aa1/bitstream.its b/board/enclustra/mercury_aa1/bitstream.its
-new file mode 100644
-index 0000000000..d16e4598de
---- /dev/null
-+++ b/board/enclustra/mercury_aa1/bitstream.its
-@@ -0,0 +1,32 @@
-+/dts-v1/;
-+
-+/ {
-+	description = "FIT image with FPGA bistream";
-+	#address-cells = <1>;
-+
-+	images {
-+		fpga-periph-1 {
-+			description = "FPGA peripheral bitstream";
-+			data = /incbin/("bitstream.periph.rbf");
-+			type = "fpga";
-+			arch = "arm";
-+			compression = "none";
-+		};
-+
-+		fpga-core-1 {
-+			description = "FPGA core bitstream";
-+			data = /incbin/("bitstream.core.rbf");
-+			type = "fpga";
-+			arch = "arm";
-+			compression = "none";
-+		};
-+	};
-+
-+	configurations {
-+		default = "config-1";
-+		config-1 {
-+			description = "Boot with FPGA early IO release config";
-+			fpga = "fpga-periph-1", "fpga-core-1";
-+		};
-+	};
-+};
-diff --git a/board/enclustra/mercury_aa1/mercury_aa1.c b/board/enclustra/mercury_aa1/mercury_aa1.c
-new file mode 100644
-index 0000000000..97ca3c42cb
---- /dev/null
-+++ b/board/enclustra/mercury_aa1/mercury_aa1.c
-@@ -0,0 +1,208 @@
-+// SPDX-License-Identifier: GPL-2.0+
-+/*
-+ * Copyright (C) 2024 Enclustra GmbH
-+ * <info@enclustra.com>
-+ */
-+
-+#include <common.h>
-+#include <command.h>
-+#include <env.h>
-+#include <init.h>
-+#include <dm/uclass.h>
-+#include <asm-generic/gpio.h>
-+#include <asm/io.h>
-+
-+/* Enclustra vendor ID */
-+#define ENCLUSTRA_MAC               0xF7B020
-+
-+/* Default MAC address */
-+#define ENCLUSTRA_ETHADDR_DEFAULT "20:B0:F7:01:02:03"
-+#define ENCLUSTRA_ETH1ADDR_DEFAULT "20:B0:F7:01:02:04"
-+
-+/* Pin muxing */
-+#if !defined(CONFIG_SPL_BUILD)
-+
-+#define ALTERA_NONE 0
-+#define ALTERA_MMC 1
-+#define ALTERA_QSPI 2
-+#define ALTERA_EMMC 3
-+#define MMC_CLK_DIV 0x9
-+#define QSPI_CLK_DIV 0x384
-+#define ALTERA_PINMUX_OFFS 0xffd07200
-+#define ALTERA_CLKMGR_MAINPLL_CNTR6CLK_BASE 0xFFD04078
-+
-+static int altera_current_storage = ALTERA_NONE;
-+
-+#endif
-+
-+int configure_mac(void)
-+{
-+	int i;
-+	u8 hwaddr[6] = {0, 0, 0, 0, 0, 0};
-+	u32 hwaddr_h;
-+	char hwaddr_str[18];
-+	bool hwaddr_set = false;
-+
-+	return 0;
-+}
-+
-+int board_late_init(void)
-+{
-+	int ret;
-+	ret = configure_mac();
-+	return ret;
-+}
-+
-+#if !defined(CONFIG_SPL_BUILD)
-+
-+static void set_mux_mmc (void)
-+{
-+	u32 pinmux_arr[] = {0x0c, 0x8,  // IO4 connected to SDMMC
-+                        0x10, 0x8,  // IO5
-+                        0x14, 0x8,  // IO6
-+                        0x18, 0x8,  // IO7
-+                        0x1c, 0x8,  // IO8
-+                        0x20, 0x8,  // IO9
-+                        0x24, 0xf,  // IO10 connected to GPIO
-+                        0x28, 0xf,  // IO11
-+                        0x2c, 0xf,  // IO12
-+                        0x30, 0xf,  // IO13
-+                        0x34, 0xf,  // IO14
-+                        0x38, 0xf}; // IO15
-+	u32 len, i, offset, value;
-+	len = sizeof(pinmux_arr)/sizeof(u32);
-+	for (i=0; i<len; i+=2) {
-+		offset = pinmux_arr[i];
-+		value = pinmux_arr[i+1];
-+		writel(value, ALTERA_PINMUX_OFFS + offset);
-+	}
-+}
-+
-+static void set_mux_emmc (void)
-+{
-+	u32 pinmux_arr[] = {0x0c, 0x8,  // IO4
-+                        0x10, 0x8,  // IO5
-+                        0x14, 0x8,  // IO6
-+                        0x18, 0x8,  // IO7
-+                        0x1c, 0x8,  // IO8
-+                        0x20, 0x8,  // IO9
-+                        0x24, 0xf,  // IO10
-+                        0x28, 0xf,  // IO11
-+                        0x2c, 0x8,  // IO12
-+                        0x30, 0x8,  // IO13
-+                        0x34, 0x8,  // IO14
-+                        0x38, 0x8}; // IO15
-+	u32 len, i, offset, value;
-+	len = sizeof(pinmux_arr)/sizeof(u32);
-+	for (i=0; i<len; i+=2) {
-+		offset = pinmux_arr[i];
-+		value = pinmux_arr[i+1];
-+		writel(value, ALTERA_PINMUX_OFFS + offset);
-+	}
-+}
-+
-+static void set_mux_qspi (void)
-+{
-+	u32 pinmux_arr[] = {0x0c, 0x4,  // IO4 connected to QSPI
-+                        0x10, 0x4,  // IO5
-+                        0x14, 0x4,  // IO6
-+                        0x18, 0x4,  // IO7
-+                        0x1c, 0x4,  // IO8
-+                        0x20, 0x4,  // IO9
-+                        0x24, 0xf,  // IO10
-+                        0x28, 0xf,  // IO11
-+                        0x2c, 0xf,  // IO12
-+                        0x30, 0xf,  // IO13
-+                        0x34, 0xf,  // IO14
-+                        0x38, 0xf}; // IO15
-+	u32 len, i, offset, value;
-+	len = sizeof(pinmux_arr)/sizeof(u32);
-+	for (i=0; i<len; i+=2) {
-+		offset = pinmux_arr[i];
-+		value = pinmux_arr[i+1];
-+		writel(value, ALTERA_PINMUX_OFFS + offset);
-+	}
-+}
-+
-+void altera_set_storage (int store)
-+{
-+	if (store == altera_current_storage)
-+		return;
-+
-+	unsigned int gpio_flash_sel;
-+	unsigned int gpio_flash_oe;
-+
-+	if (gpio_lookup_name("portb5", NULL, NULL, &gpio_flash_oe))
-+	{
-+		printf("ERROR: GPIO not found\n");
-+		return;
-+	}
-+
-+	if (gpio_request(gpio_flash_oe, "flash_oe"))
-+	{
-+		printf("ERROR: GPIO request failed\n");
-+		return;
-+	}
-+
-+	if (gpio_lookup_name("portc6", NULL, NULL, &gpio_flash_sel))
-+	{
-+		printf("ERROR: GPIO not found\n");
-+		return;
-+	}
-+
-+	if (gpio_request(gpio_flash_sel, "flash_sel"))
-+	{
-+		printf("ERROR: GPIO request failed\n");
-+		return;
-+	}
-+
-+	switch (store)
-+	{
-+		case ALTERA_MMC:
-+			set_mux_mmc();
-+			gpio_direction_output(gpio_flash_sel, 0);
-+			gpio_direction_output(gpio_flash_oe, 0);
-+			altera_current_storage = ALTERA_MMC;
-+			writel(MMC_CLK_DIV, ALTERA_CLKMGR_MAINPLL_CNTR6CLK_BASE);
-+			break;
-+		case ALTERA_EMMC:
-+			set_mux_emmc();
-+			gpio_direction_output(gpio_flash_sel, 1);
-+			gpio_direction_output(gpio_flash_oe, 1);
-+			altera_current_storage = ALTERA_EMMC;
-+			writel(MMC_CLK_DIV, ALTERA_CLKMGR_MAINPLL_CNTR6CLK_BASE);
-+			break;
-+		case ALTERA_QSPI:
-+			set_mux_qspi();
-+			gpio_direction_output(gpio_flash_sel, 1);
-+			gpio_direction_output(gpio_flash_oe, 0);
-+			altera_current_storage = ALTERA_QSPI;
-+			writel(QSPI_CLK_DIV, ALTERA_CLKMGR_MAINPLL_CNTR6CLK_BASE );
-+			break;
-+		default:
-+			altera_current_storage = ALTERA_NONE;
-+			break;
-+	}
-+
-+	gpio_free(gpio_flash_sel);
-+	gpio_free(gpio_flash_oe);
-+}
-+
-+int altera_set_storage_cmd(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[])
-+{
-+	if(argc != 2)
-+		return CMD_RET_USAGE;
-+	if(!strcmp(argv[1], "MMC"))
-+		altera_set_storage(ALTERA_MMC);
-+	else if (!strcmp(argv[1], "QSPI"))
-+		altera_set_storage(ALTERA_QSPI);
-+	else if (!strcmp(argv[1], "EMMC"))
-+		altera_set_storage(ALTERA_EMMC);
-+	else return CMD_RET_USAGE;
-+
-+	return CMD_RET_SUCCESS;
-+}
-+
-+U_BOOT_CMD(altera_set_storage, 2, 0, altera_set_storage_cmd, "Set non volatile memory access", "<MMC|QSPI|EMMC> - Set access for the selected memory device");
-+
-+#endif
-diff --git a/board/enclustra/mercury_sa1/Kconfig b/board/enclustra/mercury_sa1/Kconfig
-new file mode 100644
-index 0000000000..626bb6a7ae
---- /dev/null
-+++ b/board/enclustra/mercury_sa1/Kconfig
-@@ -0,0 +1,15 @@
-+if TARGET_SOCFPGA_ENCLUSTRA_SA1
-+
-+config SYS_CPU
-+	default "armv7"
-+
-+config SYS_BOARD
-+	default "mercury_sa1"
-+
-+config SYS_VENDOR
-+	default "enclustra"
-+
-+config SYS_CONFIG_NAME
-+	default "socfpga_mercury_sa1"
-+
-+endif
-diff --git a/board/enclustra/mercury_sa1/MAINTAINERS b/board/enclustra/mercury_sa1/MAINTAINERS
-new file mode 100644
-index 0000000000..52b69dc9ed
---- /dev/null
-+++ b/board/enclustra/mercury_sa1/MAINTAINERS
-@@ -0,0 +1,5 @@
-+Enclustra Mercury SA1
-+M:	<info@enclustra.com>
-+S:	Maintained
-+F:	board/enclustra/mercury_sa1/
-+F:	include/configs/socfpga_mercury_sa1.h
-diff --git a/board/enclustra/mercury_sa1/Makefile b/board/enclustra/mercury_sa1/Makefile
-new file mode 100644
-index 0000000000..7d752d0459
---- /dev/null
-+++ b/board/enclustra/mercury_sa1/Makefile
-@@ -0,0 +1 @@
-+obj-y	:= mercury_sa1.o
-diff --git a/board/enclustra/mercury_sa1/mercury_sa1.c b/board/enclustra/mercury_sa1/mercury_sa1.c
-new file mode 100644
-index 0000000000..c89cb80b9d
---- /dev/null
-+++ b/board/enclustra/mercury_sa1/mercury_sa1.c
-@@ -0,0 +1,210 @@
-+// SPDX-License-Identifier: GPL-2.0+
-+/*
-+ * Copyright (C) 2024 Enclustra GmbH
-+ * <info@enclustra.com>
-+ */
-+
-+#include <common.h>
-+#include <command.h>
-+#include <linux/delay.h>
-+#include <env.h>
-+#include <init.h>
-+#include <dm/uclass.h>
-+#include <asm-generic/gpio.h>
-+#include <asm/io.h>
-+#include <enclustra/eeprom-mac.h>
-+#include <enclustra/si5338_config.h>
-+
-+/* Enclustra vendor ID */
-+#define ENCLUSTRA_MAC 0xF7B020
-+
-+/* Default MAC address */
-+#define ENCLUSTRA_ETHADDR_DEFAULT "20:B0:F7:01:02:03"
-+#define ENCLUSTRA_ETH1ADDR_DEFAULT "20:B0:F7:01:02:04"
-+
-+/* Pin muxing */
-+#if !defined(CONFIG_SPL_BUILD)
-+
-+#define GPIO_NR_USB_RESET_N 0
-+#define GPIO_NR_ETH_RESET_N 44
-+#define GPIO_NR_EMMC_EN_N 53
-+
-+#define ALTERA_NONE 0
-+#define ALTERA_MMC 1
-+#define ALTERA_EMMC 2
-+
-+static int altera_current_storage = ALTERA_NONE;
-+
-+#endif
-+
-+static struct eeprom_mem eeproms[] = {
-+	{ .mac_reader = ds28_get_mac },
-+};
-+
-+int configure_mac(void)
-+{
-+	int i;
-+	u8 hwaddr[6] = {0, 0, 0, 0, 0, 0};
-+	u32 hwaddr_h;
-+	char hwaddr_str[18];
-+	bool hwaddr_set = false;
-+
-+#ifdef CONFIG_ENCLUSTRA_EEPROM_MAC
-+
-+	if (env_get("ethaddr")) {
-+		/* Address is already set */
-+		return 0;
-+	}
-+
-+	for (i = 0; i < ARRAY_SIZE(eeproms); i++) {
-+		if (eeproms[i].mac_reader(hwaddr))
-+			continue;
-+
-+		/* Check if the value is a valid mac registered for
-+		 * Enclustra  GmbH
-+		 */
-+		hwaddr_h = hwaddr[0] | hwaddr[1] << 8 | hwaddr[2] << 16;
-+		if ((hwaddr_h & 0xFFFFFF) != ENCLUSTRA_MAC)
-+			continue;
-+
-+		/* Format the address using a string */
-+		sprintf(hwaddr_str,
-+			"%02X:%02X:%02X:%02X:%02X:%02X",
-+			hwaddr[0],
-+			hwaddr[1],
-+			hwaddr[2],
-+			hwaddr[3],
-+			hwaddr[4],
-+			hwaddr[5]);
-+
-+		/* Set the actual env variable */
-+		env_set("ethaddr", hwaddr_str);
-+
-+		/* increment MAC addr */
-+		hwaddr_h = (hwaddr[3] << 16) | (hwaddr[4] << 8) | hwaddr[5];
-+		hwaddr_h = (hwaddr_h + 1) & 0xFFFFFF;
-+		hwaddr[3] = (hwaddr_h >> 16) & 0xFF;
-+		hwaddr[4] = (hwaddr_h >> 8) & 0xFF;
-+		hwaddr[5] = hwaddr_h & 0xFF;
-+
-+		/* Format the address using a string */
-+		sprintf(hwaddr_str,
-+			"%02X:%02X:%02X:%02X:%02X:%02X",
-+			hwaddr[0],
-+			hwaddr[1],
-+			hwaddr[2],
-+			hwaddr[3],
-+			hwaddr[4],
-+			hwaddr[5]);
-+
-+		/* Set the actual env variable */
-+		env_set("eth1addr", hwaddr_str);
-+
-+		hwaddr_set = true;
-+		break;
-+	}
-+
-+	if (!hwaddr_set) {
-+		env_set("ethaddr", ENCLUSTRA_ETHADDR_DEFAULT);
-+		env_set("eth1addr", ENCLUSTRA_ETH1ADDR_DEFAULT);
-+	}
-+
-+#endif
-+	return 0;
-+}
-+
-+#if !defined(CONFIG_SPL_BUILD)
-+
-+void release_eth_reset(void)
-+{
-+	gpio_direction_output(GPIO_NR_ETH_RESET_N, 1);
-+}
-+
-+void release_usb_reset(void)
-+{
-+	gpio_direction_output(GPIO_NR_USB_RESET_N, 1);
-+}
-+
-+#endif
-+
-+int board_early_init_r(void)
-+{
-+#if !defined(CONFIG_SPL_BUILD)
-+	if (gpio_request(GPIO_NR_EMMC_EN_N, "emmc_en_n"))
-+	{
-+		printf("ERROR: EMMC enable GPIO request failed\n");
-+		return -1;
-+	}
-+
-+	if (gpio_request(GPIO_NR_ETH_RESET_N, "eth_reset_n"))
-+	{
-+		printf("ERROR: ETH reset GPIO request failed\n");
-+		return -1;
-+	}
-+
-+	if (gpio_request(GPIO_NR_USB_RESET_N, "usb_reset_n"))
-+	{
-+		printf("ERROR: USB reset GPIO request failed\n");
-+		return -1;
-+	}
-+
-+	release_eth_reset();
-+	release_usb_reset();
-+	udelay(100);
-+
-+#endif
-+
-+	return 0;
-+}
-+
-+int board_late_init(void)
-+{
-+#ifdef CONFIG_SI5338_CONFIGURATION
-+	si5338_init();
-+#endif
-+
-+	int ret;
-+	ret = configure_mac();
-+
-+	return ret;
-+}
-+
-+#if !defined(CONFIG_SPL_BUILD)
-+
-+void altera_set_storage (int store)
-+{
-+	if (store == altera_current_storage)
-+		return;
-+
-+	switch (store)
-+	{
-+		case ALTERA_MMC:
-+			gpio_direction_output(GPIO_NR_EMMC_EN_N, 1);
-+			altera_current_storage = ALTERA_MMC;
-+			break;
-+		case ALTERA_EMMC:
-+			gpio_direction_output(GPIO_NR_EMMC_EN_N, 0);
-+			altera_current_storage = ALTERA_EMMC;
-+			break;
-+		default:
-+			altera_current_storage = ALTERA_NONE;
-+			break;
-+	}
-+}
-+
-+int altera_set_storage_cmd(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[])
-+{
-+	if(argc != 2)
-+		return CMD_RET_USAGE;
-+	if(!strcmp(argv[1], "MMC"))
-+		altera_set_storage(ALTERA_MMC);
-+	else if (!strcmp(argv[1], "EMMC"))
-+		altera_set_storage(ALTERA_EMMC);
-+	else return CMD_RET_USAGE;
-+
-+	return CMD_RET_SUCCESS;
-+}
-+
-+U_BOOT_CMD(altera_set_storage, 2, 0, altera_set_storage_cmd, "Set non volatile memory access", "<MMC|EMMC> - Set access for the selected memory device");
-+
-+#endif
-diff --git a/board/enclustra/mercury_sa2/Kconfig b/board/enclustra/mercury_sa2/Kconfig
-new file mode 100644
-index 0000000000..b1451ef70d
---- /dev/null
-+++ b/board/enclustra/mercury_sa2/Kconfig
++++ b/board/enclustra/mercury_sa2/KConfig
 @@ -0,0 +1,15 @@
 +if TARGET_SOCFPGA_ENCLUSTRA_SA1
 +
@@ -716,30 +106,21 @@ index 0000000000..b1451ef70d
 +	default "socfpga_mercury_sa2"
 +
 +endif
-diff --git a/board/enclustra/mercury_sa2/MAINTAINERS b/board/enclustra/mercury_sa2/MAINTAINERS
-new file mode 100644
-index 0000000000..b7747cbf68
---- /dev/null
-+++ b/board/enclustra/mercury_sa2/MAINTAINERS
-@@ -0,0 +1,5 @@
-+Enclustra Mercury+ SA2
-+M:	<info@enclustra.com>
-+S:	Maintained
-+F:	board/enclustra/mercury_sa2/
-+F:	include/configs/socfpga_mercury_sa2.h
+\ No newline at end of file
 diff --git a/board/enclustra/mercury_sa2/Makefile b/board/enclustra/mercury_sa2/Makefile
 new file mode 100644
-index 0000000000..cb9295dbb3
+index 00000000000..2b9514fa8bb
 --- /dev/null
 +++ b/board/enclustra/mercury_sa2/Makefile
 @@ -0,0 +1 @@
 +obj-y	:= mercury_sa2.o
+\ No newline at end of file
 diff --git a/board/enclustra/mercury_sa2/mercury_sa2.c b/board/enclustra/mercury_sa2/mercury_sa2.c
 new file mode 100644
-index 0000000000..459b436b0e
+index 00000000000..32c1ce12b2d
 --- /dev/null
 +++ b/board/enclustra/mercury_sa2/mercury_sa2.c
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,156 @@
 +// SPDX-License-Identifier: GPL-2.0+
 +/*
 + * Copyright (C) 2024 Enclustra GmbH
@@ -896,154 +277,9 @@ index 0000000000..459b436b0e
 +
 +	return ret;
 +}
-+
-diff --git a/include/configs/socfpga_mercury_aa1.h b/include/configs/socfpga_mercury_aa1.h
-new file mode 100644
-index 0000000000..f368935fe0
---- /dev/null
-+++ b/include/configs/socfpga_mercury_aa1.h
-@@ -0,0 +1,78 @@
-+/* SPDX-License-Identifier: GPL-2.0+ */
-+/*
-+ * Copyright (C) 2024 Enclustra GmbH
-+ * <info@enclustra.com>
-+ */
-+
-+#ifndef __CONFIG_SOCFGPA_MERCURY_AA1_H__
-+#define __CONFIG_SOCFGPA_MERCURY_AA1_H__
-+
-+#include <asm/arch/base_addr_a10.h>
-+
-+/*
-+ * U-Boot general configurations
-+ */
-+
-+/* Memory configurations  */
-+#define PHYS_SDRAM_1_SIZE		0x80000000
-+
-+/*
-+ * Serial / UART configurations
-+ */
-+#define CONFIG_SYS_NS16550_MEM32
-+#define CONFIG_SYS_BAUDRATE_TABLE {4800, 9600, 19200, 38400, 57600, 115200}
-+#define CONFIG_SYS_NAND_U_BOOT_OFFS	0x100000
-+
-+/* U-Boot environment */
-+#define SOCFPGA_BOOT_SETTINGS \
-+    "fdtfile=devicetree.dtb\0" \
-+    "qspi_offset_addr_spl=0x0\0" \
-+    "qspi_offset_addr_u-boot=0x100000\0" \
-+    "qspi_offset_addr_u-boot-env=0x180000\0" \
-+    "qspi_offset_addr_boot-script=0x200000\0" \
-+    "qspi_offset_addr_devicetree=0x280000\0" \
-+    "qspi_offset_addr_dtoverlay=0x2c0000\0" \
-+    "qspi_offset_addr_bitstream=0x300000\0" \
-+    "qspi_offset_addr_kernel=0x1000000\0" \
-+    "qspi_offset_addr_rootfs=0x2000000\0" \
-+    "size_spl=0x100000\0" \
-+    "size_u-boot=0x80000\0" \
-+    "size_u-boot-env=0x80000\0" \
-+    "size_boot-script=0x80000\0" \
-+    "size_devicetree=0x40000\0" \
-+    "size_dtoverlay=0x40000\0" \
-+    "size_bitstream=0xD00000\0" \
-+    "size_kernel=0x1000000\0" \
-+    "size_rootfs=0x2000000\0" \
-+    "ram_addr_rootfs=0x12000000\0" \
-+    "ram_addr_kernel=0x11000000\0" \
-+    "ram_addr_devicetree=0x10000000\0" \
-+    "ram_addr_devicetree_overlay=0x100c0000\0" \
-+    "ram_addr_boot-script=0x10800000\0" \
-+    "fdtofile=socfpga_enclustra_mercury_XXX_overlay.dtbo\0" \
-+    "fdtload=load ${devtype} ${devnum}:${distro_bootpart} ${ram_addr_devicetree} ${bootdir}/${fdtfile}; load ${devtype} ${devnum}:${distro_bootpart} ${ram_addr_devicetree_overlay} ${bootdir}/${fdtofile}; fdt addr $ram_addr_devicetree; fdt resize 8192; fdt apply $ram_addr_devicetree_overlay\0" \
-+    "fdtload_qspi=sf probe; sf read ${ram_addr_devicetree} ${qspi_offset_addr_devicetree} ${size_devicetree}; sf read ${ram_addr_devicetree_overlay} ${qspi_offset_addr_dtoverlay} ${size_dtoverlay}; fdt addr ${ram_addr_devicetree}; fdt resize 8192; fdt apply ${ram_addr_devicetree_overlay}\0" \
-+    "bootm_size=0x0a000000\0" \
-+    "bootargs-qspi=earlycon console=ttyS0,115200 rw root=/dev/ram0\0" \
-+    "bootargs=earlycon console=ttyS0,115200 rw rootwait root=/dev/mmcblk0p3\0" \
-+    "qspiload=setenv bootargs ${bootargs-qspi}; sf probe; sf read ${ram_addr_boot-script} ${qspi_offset_addr_boot-script} ${size_boot-script}\0" \
-+    "qspiboot=source ${ram_addr_boot-script}\0"
-+
-+/*
-+ * L4 OSC1 Timer 0
-+ */
-+/* reload value when timer count to zero */
-+#define TIMER_LOAD_VAL			0xFFFFFFFF
-+
-+/* The rest of the configuration is shared */
-+#include <configs/socfpga_common.h>
-+
-+/*
-+ * L4 Watchdog
-+ */
-+#ifdef CONFIG_HW_WATCHDOG
-+#undef CONFIG_DW_WDT_BASE
-+#define CONFIG_DW_WDT_BASE		SOCFPGA_L4WD1_ADDRESS
-+#endif
-+
-+#endif	/* __CONFIG_SOCFGPA_MERCURY_AA1_H__ */
-diff --git a/include/configs/socfpga_mercury_sa1.h b/include/configs/socfpga_mercury_sa1.h
-new file mode 100644
-index 0000000000..27a20b5a75
---- /dev/null
-+++ b/include/configs/socfpga_mercury_sa1.h
-@@ -0,0 +1,54 @@
-+/* SPDX-License-Identifier: GPL-2.0+ */
-+/*
-+ * Copyright (C) 2024 Enclustra GmbH
-+ * <info@enclustra.com>
-+ */
-+
-+#ifndef __CONFIG_SOCFGPA_MERCURY_SA1_H__
-+#define __CONFIG_SOCFGPA_MERCURY_SA1_H__
-+
-+#include <asm/arch/base_addr_ac5.h>
-+
-+/* Memory configurations */
-+#define PHYS_SDRAM_1_SIZE		0x40000000
-+
-+/* U-Boot environment */
-+#define SOCFPGA_BOOT_SETTINGS \
-+    "fdtfile=devicetree.dtb\0" \
-+    "qspi_offset_addr_spl=0x0\0" \
-+    "qspi_offset_addr_u-boot=0x100000\0" \
-+    "qspi_offset_addr_u-boot-env=0x180000\0" \
-+    "qspi_offset_addr_boot-script=0x200000\0" \
-+    "qspi_offset_addr_devicetree=0x280000\0" \
-+    "qspi_offset_addr_dtoverlay=0x2c0000\0" \
-+    "qspi_offset_addr_bitstream=0x300000\0" \
-+    "qspi_offset_addr_kernel=0x1000000\0" \
-+    "qspi_offset_addr_rootfs=0x2000000\0" \
-+    "size_spl=0x100000\0" \
-+    "size_u-boot=0x80000\0" \
-+    "size_u-boot-env=0x80000\0" \
-+    "size_boot-script=0x80000\0" \
-+    "size_devicetree=0x40000\0" \
-+    "size_dtoverlay=0x40000\0" \
-+    "size_bitstream=0xD00000\0" \
-+    "size_kernel=0x1000000\0" \
-+    "size_rootfs=0x2000000\0" \
-+    "ram_addr_bitstream=0x13000000\0" \
-+    "ram_addr_rootfs=0x12000000\0" \
-+    "ram_addr_kernel=0x11000000\0" \
-+    "ram_addr_devicetree=0x10000000\0" \
-+    "ram_addr_devicetree_overlay=0x100c0000\0" \
-+    "ram_addr_boot-script=0x10800000\0" \
-+    "fdtofile=socfpga_enclustra_mercury_XXX_overlay.dtbo\0" \
-+    "fdtload=load ${devtype} ${devnum}:${distro_bootpart} ${ram_addr_devicetree} ${bootdir}/${fdtfile}; load ${devtype} ${devnum}:${distro_bootpart} ${ram_addr_devicetree_overlay} ${bootdir}/${fdtofile}; fdt addr $ram_addr_devicetree; fdt resize 8192; fdt apply $ram_addr_devicetree_overlay\0" \
-+    "fdtload_qspi=sf probe; sf read ${ram_addr_devicetree} ${qspi_offset_addr_devicetree} ${size_devicetree}; sf read ${ram_addr_devicetree_overlay} ${qspi_offset_addr_dtoverlay} ${size_dtoverlay}; fdt addr ${ram_addr_devicetree}; fdt resize 8192; fdt apply ${ram_addr_devicetree_overlay}\0" \
-+    "bootm_size=0x0a000000\0" \
-+    "bootargs-qspi=earlycon console=ttyS0,115200 rw root=/dev/ram0\0" \
-+    "bootargs=earlycon console=ttyS0,115200 rw rootwait root=/dev/mmcblk0p3\0" \
-+    "qspiload=setenv bootargs ${bootargs-qspi}; sf probe; sf read ${ram_addr_boot-script} ${qspi_offset_addr_boot-script} ${size_boot-script}\0" \
-+    "qspiboot=source ${ram_addr_boot-script}\0"
-+
-+/* The rest of the configuration is shared */
-+#include <configs/socfpga_common.h>
-+
-+#endif	/* __CONFIG_SOCFGPA_MERCURY_SA1_H__ */
 diff --git a/include/configs/socfpga_mercury_sa2.h b/include/configs/socfpga_mercury_sa2.h
 new file mode 100644
-index 0000000000..2509049cb7
+index 00000000000..dee7288b5b3
 --- /dev/null
 +++ b/include/configs/socfpga_mercury_sa2.h
 @@ -0,0 +1,54 @@
@@ -1101,6 +337,7 @@ index 0000000000..2509049cb7
 +#include <configs/socfpga_common.h>
 +
 +#endif	/* __CONFIG_SOCFGPA_MERCURY_SA2_H__ */
+\ No newline at end of file
 -- 
-2.34.1
+2.47.3
 

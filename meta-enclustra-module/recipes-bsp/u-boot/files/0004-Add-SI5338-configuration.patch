@@ -1,49 +1,24 @@
-From 15ab73f6f4b0e00ce553b8db4583ff737060974e Mon Sep 17 00:00:00 2001
-From: Lothar Rubusch <lothar.rubusch@enclustra.com>
-Date: Fri, 24 Nov 2023 10:14:09 +0000
-Subject: [PATCH 6/8] Add SI5338 configuration
+From fa01e1320e7e662335997e005d98b62b62e61a66 Mon Sep 17 00:00:00 2001
+From: Lars Heule <lars.heule@oerlikon.com>
+Date: Mon, 16 Mar 2026 11:22:08 +0100
+Subject: [PATCH 4/5] Add-SI5338-configuration
 
-Signed-off-by: Andreas Buerkler <andreas.buerkler@enclustra.com>
-Signed-off-by: Lothar Rubusch <lothar.rubusch@enclustra.com>
 ---
- board/enclustra/mercury_aa1/mercury_aa1.c |   4 +
- drivers/misc/Kconfig                      |   6 +
- drivers/misc/Makefile                     |   1 +
- drivers/misc/si5338_config.c              | 161 ++++++++++++++++++++++
- drivers/misc/si5338_config.h              |  12 ++
- include/enclustra/si5338_config.h         |   7 +
- 6 files changed, 191 insertions(+)
+ drivers/misc/Kconfig              |   7 ++
+ drivers/misc/Makefile             |   1 +
+ drivers/misc/si5338_config.c      | 161 ++++++++++++++++++++++++++++++
+ drivers/misc/si5338_config.h      |  12 +++
+ include/enclustra/si5338_config.h |   7 ++
+ 5 files changed, 188 insertions(+)
  create mode 100644 drivers/misc/si5338_config.c
  create mode 100644 drivers/misc/si5338_config.h
  create mode 100644 include/enclustra/si5338_config.h
 
-diff --git a/board/enclustra/mercury_aa1/mercury_aa1.c b/board/enclustra/mercury_aa1/mercury_aa1.c
-index d211dae7a5..903413548b 100644
---- a/board/enclustra/mercury_aa1/mercury_aa1.c
-+++ b/board/enclustra/mercury_aa1/mercury_aa1.c
-@@ -12,6 +12,7 @@
- #include <asm-generic/gpio.h>
- #include <asm/io.h>
- #include <enclustra/eeprom-mac.h>
-+#include <enclustra/si5338_config.h>
- 
- /* Enclustra vendor ID */
- #define ENCLUSTRA_MAC               0xF7B020
-@@ -114,6 +115,9 @@ int configure_mac(void)
- 
- int board_late_init(void)
- {
-+#ifdef CONFIG_SI5338_CONFIGURATION
-+	si5338_init();
-+#endif
- 	int ret;
- 	ret = configure_mac();
- 	return ret;
 diff --git a/drivers/misc/Kconfig b/drivers/misc/Kconfig
-index 0643c7ab9b..a17a53e759 100644
+index 7a529243737..28e3dc400df 100644
 --- a/drivers/misc/Kconfig
 +++ b/drivers/misc/Kconfig
-@@ -83,6 +83,12 @@ config ENCLUSTRA_EEPROM_MAC
+@@ -83,6 +83,13 @@ config ENCLUSTRA_EEPROM_MAC
  	  Reads the MAC address out of the EEPROM and configures the MAC
  	  Addresses in the environment.
  
@@ -53,11 +28,12 @@ index 0643c7ab9b..a17a53e759 100644
 +        help
 +          Configure SI5338 clock generator device
 +
++
  config GATEWORKS_SC
  	bool "Gateworks System Controller Support"
  	depends on MISC
 diff --git a/drivers/misc/Makefile b/drivers/misc/Makefile
-index 938f1a76f1..615bcb5b3d 100644
+index ff0b9be89ad..b6a5265d1ad 100644
 --- a/drivers/misc/Makefile
 +++ b/drivers/misc/Makefile
 @@ -36,6 +36,7 @@ obj-$(CONFIG_ATSHA204A) += atsha204a-i2c.o
@@ -70,7 +46,7 @@ index 938f1a76f1..615bcb5b3d 100644
  obj-$(CONFIG_FSL_IIM) += fsl_iim.o
 diff --git a/drivers/misc/si5338_config.c b/drivers/misc/si5338_config.c
 new file mode 100644
-index 0000000000..3c4579f8bc
+index 00000000000..a196b38bdc2
 --- /dev/null
 +++ b/drivers/misc/si5338_config.c
 @@ -0,0 +1,161 @@
@@ -235,9 +211,10 @@ index 0000000000..3c4579f8bc
 +};
 +
 +EXPORT_SYMBOL_GPL(si5338_init);
+\ No newline at end of file
 diff --git a/drivers/misc/si5338_config.h b/drivers/misc/si5338_config.h
 new file mode 100644
-index 0000000000..54a538b0a0
+index 00000000000..957dcd6d682
 --- /dev/null
 +++ b/drivers/misc/si5338_config.h
 @@ -0,0 +1,12 @@
@@ -253,9 +230,10 @@ index 0000000000..54a538b0a0
 +int si5338_init(void);
 +
 +#endif
+\ No newline at end of file
 diff --git a/include/enclustra/si5338_config.h b/include/enclustra/si5338_config.h
 new file mode 100644
-index 0000000000..62ccecc63e
+index 00000000000..3ae75972087
 --- /dev/null
 +++ b/include/enclustra/si5338_config.h
 @@ -0,0 +1,7 @@
@@ -266,6 +244,7 @@ index 0000000000..62ccecc63e
 + */
 +
 +int si5338_init(void);
+\ No newline at end of file
 -- 
-2.34.1
+2.47.3
 
